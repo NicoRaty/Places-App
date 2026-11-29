@@ -1,6 +1,7 @@
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
+import zxcvbn from 'zxcvbn';
 
 
 interface RegisterModalProps {
@@ -10,7 +11,7 @@ interface RegisterModalProps {
 
 async function Register(userName: string, password: string) {
 
-  const response = await fetch(import.meta.env.API + '/users', {
+  const response = await fetch('http://localhost:3000/api/users', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -29,7 +30,14 @@ async function handleRegisterClick() {
   const userNameInput = document.getElementById('Registername') as HTMLInputElement;
   const passwordInput = document.getElementById('registerPassword') as HTMLInputElement;
 
-  await Register(userNameInput.value, passwordInput.value);
+  const validate = zxcvbn(passwordInput.value);
+  if (validate.score < 3) {
+    console.log('Password is not strong enough!');
+  }
+
+  else {
+    await Register(userNameInput.value, passwordInput.value);
+  }
 }
 
 function RegisterModal({ show, onHide }: RegisterModalProps) {
