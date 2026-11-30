@@ -7,6 +7,7 @@ export interface HeaderProps {
   appHref?: string;
   onLoginClick?: () => void;
   onSignupClick?: () => void;
+  onAddPlaceClick?: () => void;
 }
 
 export default function Header({
@@ -14,6 +15,7 @@ export default function Header({
   appHref = '#home',
   onLoginClick,
   onSignupClick,
+  onAddPlaceClick,
 }: HeaderProps) {
   return (
     <Navbar expand="lg" bg="body-tertiary" sticky="top" className="border-bottom">
@@ -23,6 +25,14 @@ export default function Header({
 
         <Navbar.Collapse id="main-navbar-nav" className="justify-content-end">
           <div className="d-flex gap-2 mt-2 mt-lg-0">
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              type="button"
+              onClick={onAddPlaceClick}
+            >
+              Add Place
+            </Button>
             <Button
               variant="outline-secondary"
               size="sm"

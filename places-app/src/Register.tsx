@@ -11,7 +11,7 @@ interface RegisterModalProps {
 
 async function Register(userName: string, password: string) {
 
-  const response = await fetch('http://localhost:3000/api/users', {
+  const response = await fetch(import.meta.env.VITE_SERVER_API + '/users', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -37,6 +37,7 @@ async function handleRegisterClick() {
 
   else {
     await Register(userNameInput.value, passwordInput.value);
+    console.log('Registration successful!');
   }
 }
 

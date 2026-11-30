@@ -8,7 +8,7 @@ interface LoginModalProps {
 }
 
 async function Login(userName: string, password: string) {
-  const response = await fetch(import.meta.env.API + '/login', {
+  const response = await fetch(import.meta.env.VITE_SERVER_API + '/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -29,6 +29,7 @@ async function handleLoginCLick() {
   const passwordInput = document.getElementById('loginPassword') as HTMLInputElement;
 
   await Login(userNameInput.value, passwordInput.value);
+  console.log('Login successful!');
 }
 
 
