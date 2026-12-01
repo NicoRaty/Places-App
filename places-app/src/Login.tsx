@@ -1,14 +1,24 @@
+import { useEffect, useState } from 'react';
+import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
+import { apiUrl, readApiResponse } from './api';
+import { regexes } from './regex';
 
 interface LoginModalProps {
   show: boolean;
   onHide: () => void;
+  onLoginSuccess?: (userName: string) => void;
 }
 
-async function Login(userName: string, password: string) {
-  const response = await fetch(import.meta.env.VITE_SERVER_API + '/login', {
+interface LoginResponse {
+  token?: string;
+  name?: string;
+}
+
+async function loginRequest(userName: string, password: string) {
+  const response = await fetch(apiUrl('login'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -16,50 +26,124 @@ async function Login(userName: string, password: string) {
     body: JSON.stringify({ name: userName, password }),
   });
 
-  if (!response.ok) {
-    throw new Error('Login failed:');
-  }
-
-  return response.json();
+  return readApiResponse<LoginResponse>(response, 'Login failed.');
 }
 
-async function handleLoginCLick() {
+function LoginModal({ show, onHide, onLoginSuccess }: LoginModalProps) {
+  const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{
+    userName?: string;
+    password?: string;
+    form?: string;
+  }>({});
+  const [submitting, setSubmitting] = useState(false);
 
-  const userNameInput = document.getElementById('Loginname') as HTMLInputElement;
-  const passwordInput = document.getElementById('loginPassword') as HTMLInputElement;
+  useEffect(() => {
+    if (show) {
+      setUserName('');
+      setPassword('');
+      setErrors({});
+      setSubmitting(false);
+    }
+  }, [show]);
 
-  await Login(userNameInput.value, passwordInput.value);
-  console.log('Login successful!');
-}
+  const validateForm = () => {
+    const nextErrors: {
+      userName?: string;
+      password?: string;
+    } = {};
 
+    const trimmedName = userName.trim();
+    const userError = regexes.username(trimmedName);
+    if (userError) {
+      nextErrors.userName = userError;
+    }
 
+    if (!password) {
+      nextErrors.password = 'Password is required.';
+    }
 
-function LoginModal({ show, onHide }: LoginModalProps) {
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) {
+      return;
+    }
+
+    setSubmitting(true);
+    setErrors({});
+
+    try {
+      const trimmedName = userName.trim();
+      await loginRequest(trimmedName, password);
+      onLoginSuccess?.(trimmedName);
+      onHide();
+    } catch (err) {
+      setErrors({
+        form: err instanceof Error ? err.message : 'Login failed.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <Modal show={show} onHide={onHide}>
       <Modal.Header closeButton>
         <Modal.Title>Log in</Modal.Title>
       </Modal.Header>
-      <Modal.Body>
-        <Form>
+      <Form noValidate onSubmit={handleSubmit}>
+        <Modal.Body>
+          {errors.form && (
+            <Alert variant="danger" className="mb-3">
+              {errors.form}
+            </Alert>
+          )}
+
           <Form.Group className="mb-3" controlId="Loginname">
             <Form.Label>Username</Form.Label>
-            <Form.Control type="text" autoComplete="username" autoFocus />
+            <Form.Control
+              type="text"
+              autoComplete="username"
+              autoFocus
+              value={userName}
+              isInvalid={Boolean(errors.userName)}
+              onChange={(e) => {
+                setUserName(e.target.value);
+                if (errors.userName) setErrors((prev) => ({ ...prev, userName: undefined }));
+              }}
+            />
+            <Form.Control.Feedback type="invalid">{errors.userName}</Form.Control.Feedback>
           </Form.Group>
+
           <Form.Group controlId="loginPassword">
             <Form.Label>Password</Form.Label>
-            <Form.Control type="password" autoComplete="current-password" />
+            <Form.Control
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              isInvalid={Boolean(errors.password)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+              }}
+            />
+            <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
           </Form.Group>
-        </Form>
-      </Modal.Body>
-      <Modal.Footer>
-        <Button variant="secondary" onClick={onHide}>
-          Cancel
-        </Button>
-        <Button variant="primary" type="submit" onClick={() => {handleLoginCLick(); onHide();}}>
-          Log in
-        </Button>
-      </Modal.Footer>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" type="button" onClick={onHide} disabled={submitting}>
+            Cancel
+          </Button>
+          <Button variant="primary" type="submit" disabled={submitting}>
+            {submitting ? 'Logging in...' : 'Log in'}
+          </Button>
+        </Modal.Footer>
+      </Form>
     </Modal>
   );
 }

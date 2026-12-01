@@ -30,3 +30,24 @@
     width: 20vw;
     overflow-y: auto;
 }
+
+
+[data-bs-theme="dark"] .highlighted {
+    color: #ff6b6b;
+}
+
+.list-group {
+    height: 100vh;
+    width: 20vw;
+    overflow-y: auto;
+}
+
+[data-bs-theme="dark"] .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+[data-bs-theme="dark"] .leaflet-popup-content-wrapper,
+[data-bs-theme="dark"] .leaflet-popup-tip {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
