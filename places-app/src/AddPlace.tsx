@@ -1,53 +1,120 @@
 import Button from 'react-bootstrap/Button';
+import Alert from 'react-bootstrap/Alert';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
+import { useState, type FormEvent } from 'react';
+import { apiUrl, readApiResponse, type AuthUser } from './api';
 
 interface AddPlaceModalProps {
   show: boolean;
   onHide: () => void;
+  user: AuthUser | null;
+  onAdded: () => void;
 }
 
-async function AddPlace(placeName: string, latitude: number, longitude: number) {
-  const response = await fetch(import.meta.env.VITE_SERVER_API + '/places', {
+interface PlaceInput {
+  Name: string;
+  UserID: number;
+  Latitude: number;
+  Longitude: number;
+}
+
+async function addPlace(place: PlaceInput, token: string): Promise<void> {
+  const response = await fetch(apiUrl('places'), {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ name: placeName, latitude, longitude })
+    body: JSON.stringify(place),
   });
-  return response.json();
+  await readApiResponse<unknown>(response, 'Failed to add place');
 }
 
-async function handleAddPlaceCLick() {
+function AddPlaceModal({ show, onHide, user, onAdded }: AddPlaceModalProps) {
+  const [name, setName] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const placeNameInput = document.getElementById('Placename') as HTMLInputElement;
-  const latitudeInput = document.getElementById('Placelatitude') as HTMLInputElement;
-  const longitudeInput = document.getElementById('Placelongitude') as HTMLInputElement;
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!user) {
+      setError('Please log in before adding a place.');
+      return;
+    }
 
-  await AddPlace(placeNameInput.value, parseFloat(latitudeInput.value), parseFloat(longitudeInput.value));
-}
+    if (!name.trim()) {
+      setError('Place name is required.');
+      return;
+    }
 
+    setError(null);
+    setIsSubmitting(true);
 
+    try {
+      await addPlace({
+        Name: name.trim(),
+        UserID: user.ID,
+        Latitude: Number(latitude),
+        Longitude: Number(longitude),
+      }, user.Token);
+      setName('');
+      setLatitude('');
+      setLongitude('');
+      onAdded();
+      onHide();
+    } catch (addError) {
+      setError(addError instanceof Error ? addError.message : 'Failed to add place');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
-function AddPlaceModal({ show, onHide }: AddPlaceModalProps) {
   return (
     <Modal show={show} onHide={onHide}>
       <Modal.Header closeButton>
         <Modal.Title>Add Place</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <Form>
+        <Form id="add-place-form" onSubmit={handleSubmit}>
+          {!user && <Alert variant="warning">Please log in before adding a place.</Alert>}
+          {error && <Alert variant="danger">{error}</Alert>}
           <Form.Group className="mb-3" controlId="Placename">
             <Form.Label>Place Name</Form.Label>
-            <Form.Control type="text" autoComplete="Place name" autoFocus />
+            <Form.Control
+              type="text"
+              autoComplete="off"
+              autoFocus
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </Form.Group>
-          <Form.Group controlId="Placelatitude">
+          <Form.Group className="mb-3" controlId="Placelatitude">
             <Form.Label>Latitude</Form.Label>
-            <Form.Control type="text" autoComplete="Latitude" />
+            <Form.Control
+              type="number"
+              min="-90"
+              max="90"
+              step="any"
+              required
+              value={latitude}
+              onChange={(event) => setLatitude(event.target.value)}
+            />
           </Form.Group>
           <Form.Group controlId="Placelongitude">
             <Form.Label>Longitude</Form.Label>
-            <Form.Control type="text" autoComplete="Longitude" />
+            <Form.Control
+              type="number"
+              min="-180"
+              max="180"
+              step="any"
+              required
+              value={longitude}
+              onChange={(event) => setLongitude(event.target.value)}
+            />
           </Form.Group>
         </Form>
       </Modal.Body>
@@ -55,8 +122,13 @@ function AddPlaceModal({ show, onHide }: AddPlaceModalProps) {
         <Button variant="secondary" onClick={onHide}>
           Cancel
         </Button>
-        <Button variant="primary" type="submit" onClick={() => {handleAddPlaceCLick(); onHide();}}>
-          Add Place
+        <Button
+          variant="primary"
+          type="submit"
+          form="add-place-form"
+          disabled={isSubmitting || !user}
+        >
+          {isSubmitting ? 'Adding...' : 'Add Place'}
         </Button>
       </Modal.Footer>
     </Modal>

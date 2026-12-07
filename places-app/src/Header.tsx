@@ -1,11 +1,14 @@
 import Button from 'react-bootstrap/Button';
 import Container from 'react-bootstrap/Container';
+import Dropdown from 'react-bootstrap/Dropdown';
 import Navbar from 'react-bootstrap/Navbar';
 
 export interface HeaderProps {
   appName?: string;
   appHref?: string;
+  userName?: string;
   onLoginClick?: () => void;
+  onLogoutClick?: () => void;
   onSignupClick?: () => void;
   onAddPlaceClick?: () => void;
 }
@@ -13,7 +16,9 @@ export interface HeaderProps {
 export default function Header({
   appName = 'PlacesApp',
   appHref = '#home',
+  userName,
   onLoginClick,
+  onLogoutClick,
   onSignupClick,
   onAddPlaceClick,
 }: HeaderProps) {
@@ -33,22 +38,35 @@ export default function Header({
             >
               Add Place
             </Button>
-            <Button
-              variant="outline-secondary"
-              size="sm"
-              type="button"
-              onClick={onLoginClick}
-            >
-              Log in
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              type="button"
-              onClick={onSignupClick}
-            >
-              Sign up
-            </Button>
+            {userName ? (
+              <Dropdown align="end">
+                <Dropdown.Toggle variant="outline-secondary" size="sm">
+                  {userName}
+                </Dropdown.Toggle>
+                <Dropdown.Menu>
+                  <Dropdown.Item onClick={onLogoutClick}>Log out</Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            ) : (
+              <>
+                <Button
+                  variant="outline-secondary"
+                  size="sm"
+                  type="button"
+                  onClick={onLoginClick}
+                >
+                  Log in
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="button"
+                  onClick={onSignupClick}
+                >
+                  Sign up
+                </Button>
+              </>
+            )}
           </div>
         </Navbar.Collapse>
       </Container>

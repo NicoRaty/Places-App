@@ -32,7 +32,8 @@ async function handleRegisterClick() {
 
   const validate = zxcvbn(passwordInput.value);
   if (validate.score < 3) {
-    console.log('Password is not strong enough!');
+    alert('Password is too weak. Please choose a stronger password. \n' + validate.feedback.warning + '\n' + validate.feedback.suggestions.join('\n'));
+    return;
   }
 
   else {

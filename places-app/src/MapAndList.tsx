@@ -10,7 +10,7 @@ type Place = {
   UserID: number;
 };
 
-const MapAndList = () => {
+const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
   const [places, setPlaces] = useState<Place[] > ([]);
   const [clickedId, setclickedId] = useState<number | null>(null);
 
@@ -22,7 +22,7 @@ const MapAndList = () => {
       setPlaces(obj);
     };
     getAllPlaces();
-  }, []);
+  }, [refreshKey]);
 
   function highlightPlace() {
     const places = document.querySelectorAll('.placesList li');

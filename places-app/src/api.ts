@@ -1,3 +1,9 @@
+export interface AuthUser {
+  ID: number;
+  Name: string;
+  Token: string;
+}
+
 export function apiUrl(path: string): string {
   const serverUrl = import.meta.env.VITE_SERVER_URL;
   if (!serverUrl) {
