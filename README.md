@@ -6,12 +6,14 @@ The app uses a Leaflet map element and a list of places stored in a local databa
 Tech Stack:
 --------------------------
 Backend:
-- 
+ * RESTful API
+ * Express
+ * OpenAPI documentation with SwaggerUI
 
 Frontend:
--
-
-
+* React
+* Bootstrap
+--------------------------
 Prerequisites:
 --------------------------
 1. Web Browser
