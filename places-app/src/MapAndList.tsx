@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
+import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 
 type Place = {
   ID: number;
@@ -34,7 +37,6 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
         if ((place.id === clickedId.toString() && place.id !== alreadyHighlighted)) {
           place.classList.add('list-group-item active');
           alreadyHighlighted = place.id;
-          //place.ariaCurrent = 'true';
         } else {
           place.classList.remove('list-group-item active');
           alreadyHighlighted = '';
@@ -65,13 +67,15 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            {places.map(p => 
-              <Marker key={p.ID} position={[p.Latitude, p.Longitude]} eventHandlers={{click: () => {setclickedId(p.ID); highlightPlace();}}}>
-                <Popup>
-                  {p.Name}
-                </Popup>
-              </Marker>
-            )}
+            <MarkerClusterGroup chunkedLoading>
+              {places.map(p => 
+                <Marker key={p.ID} position={[p.Latitude, p.Longitude]} eventHandlers={{click: () => {setclickedId(p.ID); highlightPlace();}}}>
+                  <Popup>
+                    {p.Name}
+                  </Popup>
+                </Marker>
+              )}
+            </MarkerClusterGroup>
           </MapContainer>
         </div>
       </div>
