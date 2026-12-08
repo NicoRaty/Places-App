@@ -1,0 +1,9 @@
+Frontend Development Phase 3 peer project review
+
+2 Things that are better in Daniil and Dmytro’s Places App:
+-	Search places function. A search bar which you can use to find a specific place and highlight that place
+-	The page header is a nicer looking and more modular approach which conserves space on the UI
+
+2 Things that are worse in Daniil and Dmytro’s Places App:
+-	authservice.ts exposes a type { User } from the backend to the frontend which is a big security risk
+-	There is no password strength validation
