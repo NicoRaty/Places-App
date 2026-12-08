@@ -8,6 +8,15 @@
     width: 80vw;
 }
 
+.headerLogo {
+    width: 100px;
+    height: 100px;
+    padding: 0.5rem;
+    border-radius: 40px;
+    object-fit: contain;
+    margin-right: 0.75rem;
+}
+
 .placesList {
     display: block;
     overflow: scroll;
