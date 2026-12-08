@@ -15,8 +15,6 @@ export interface HeaderProps {
 }
 
 export default function Header({
-  appName = 'PlacesApp',
-  appHref = '#home',
   userName,
   onLoginClick,
   onLogoutClick,
@@ -27,7 +25,6 @@ export default function Header({
     <Navbar expand="lg" bg="body-tertiary" sticky="top" className="border-bottom">
       <img src={logo} alt="PlacesApp logo" className="headerLogo" />
       <Container>
-        <Navbar.Brand href={appHref}>{appName}</Navbar.Brand>
         <Navbar.Toggle aria-controls="main-navbar-nav" />
 
         <Navbar.Collapse id="main-navbar-nav" className="justify-content-end">
