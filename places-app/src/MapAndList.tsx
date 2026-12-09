@@ -67,7 +67,11 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <MarkerClusterGroup chunkedLoading>
+            <MarkerClusterGroup
+              chunkedLoading
+              maxClusterRadius={40}
+              disableClusteringAtZoom={20}
+            >
               {places.map(p => 
                 <Marker key={p.ID} position={[p.Latitude, p.Longitude]} eventHandlers={{click: () => {setclickedId(p.ID); highlightPlace();}}}>
                   <Popup>
