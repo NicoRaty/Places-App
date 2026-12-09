@@ -16,6 +16,8 @@ type Place = {
 const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
   const [places, setPlaces] = useState<Place[] > ([]);
   const [clickedId, setclickedId] = useState<number | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
 
   useEffect(() => {
@@ -27,31 +29,44 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
     getAllPlaces();
   }, [refreshKey]);
 
-  function highlightPlace() {
-    const places = document.querySelectorAll('.placesList li');
-    let alreadyHighlighted: string;
-
-
-    if (clickedId !== null) {
-      places.forEach(place => {
-        if ((place.id === clickedId.toString() && place.id !== alreadyHighlighted)) {
-          place.classList.add('list-group-item active');
-          alreadyHighlighted = place.id;
-        } else {
-          place.classList.remove('list-group-item active');
-          alreadyHighlighted = '';
-          setclickedId(null);
-        }
-      });
-    }
-  }
+  const filteredPlaces = places.filter(place =>
+    place.Name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <>
       <div className='mapAndList'>
         <div>
+          <form
+            className="input-group"
+            role="search"
+            onSubmit={event => {
+              event.preventDefault();
+              setSearchTerm(searchInput.trim());
+              setclickedId(null);
+            }}
+          >
+            <input
+              type="search"
+              className="form-control rounded"
+              placeholder="Search"
+              aria-label="Search"
+              value={searchInput}
+              onChange={event => setSearchInput(event.target.value)}
+            />
+            <button type="submit" className="btn btn-outline-primary">Search</button>
+            <button type="submit" className="btn btn-outline-secondary" onClick={() => {
+              setSearchInput('');
+              setSearchTerm('');
+              setclickedId(null);
+            }}>
+              Reset
+            </button>
+          </form>
           <ul className='list-group'>
-            {places.map(p => 
+            {filteredPlaces.length === 0 ? (
+              <li className="list-group-item">No places found.</li>
+            ) : filteredPlaces.map(p =>
               <li
                 key={p.ID}
                 className={clickedId === p.ID ? 'list-group-item active' : 'list-group-item'}
@@ -74,9 +89,10 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
               chunkedLoading
               maxClusterRadius={40}
               disableClusteringAtZoom={20}
+              singleMarkerMode={true}
             >
-              {places.map(p => 
-                <Marker key={p.ID} position={[p.Latitude, p.Longitude]} eventHandlers={{click: () => {setclickedId(p.ID); highlightPlace();}}}>
+              {filteredPlaces.map(p =>
+                <Marker key={p.ID} position={[p.Latitude, p.Longitude]} eventHandlers={{click: () => setclickedId(p.ID)}}>
                   <Popup>
                     {p.Name}
                   </Popup>
