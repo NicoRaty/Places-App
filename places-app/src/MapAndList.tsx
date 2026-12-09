@@ -56,7 +56,10 @@ const MapAndList = ({ refreshKey }: { refreshKey: number }) => {
                 key={p.ID}
                 className={clickedId === p.ID ? 'list-group-item active' : 'list-group-item'}
                 onClick={() => setclickedId(p.ID)}>
-                {p.Name} ({p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)})
+                <span className='placeName'>{p.Name}</span>
+                <span className='placeCoordinates'>
+                  {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
+                </span>
               </li>
             )}
           </ul>
